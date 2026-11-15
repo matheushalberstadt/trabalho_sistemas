@@ -18,7 +18,7 @@ architecture tb of tbControlPath is
 
 begin
 
-    UUT: entity work.control_path
+    UUT: entity work.ControlPath
         port map (
             data_av => data_av,
             sts     => sts,

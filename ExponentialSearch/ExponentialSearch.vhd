@@ -30,7 +30,7 @@ architecture estrutural of ExponentialSearch is
     signal sts : Status;
 
 begin
-    CONTROL_PATH : entity work.control_path
+    CONTROL_PATH : entity work.ControlPath
         port map (
             clk => clk,
             rst => rst,
@@ -42,7 +42,7 @@ begin
             ld_mem => ld_mem
         );
 
-    DATA_PATH : entity work.data_path
+    DATA_PATH : entity work.DataPath
         generic map  (
             WIDTH => WIDTH
         )
@@ -66,6 +66,8 @@ architecture  comportamental of ExponentialSearch is
 
 begin   
     process (clk, rst)
+        variable soma : UNSIGNED(WIDTH - 1 downto 0);
+        variable diff : UNSIGNED(WIDTH - 1 downto 0);
     begin
         if rst = '1' then
             currentState <= S0;
@@ -95,12 +97,12 @@ begin
                 when S2 =>
                     if data_av = '1' then
                         key <= UNSIGNED(data);
-                        currentState S3;
+                        currentState <= S3;
                     end if;
 
                 when S3 =>
                     i <= TO_UNSIGNED(1, WIDTH);
-                    if len = '0' then 
+                    if len = 0 then 
                         posReg <= (others => '1'); 
                         currentState <= S15;
                     else 
@@ -108,7 +110,8 @@ begin
                     end if;
 
                 when S4 =>
-                    if i < len then
+                    diff := i - len;
+                    if diff(WIDTH - 1) = '1' then
                         currentState <= S5;
                     else
                         currentState <= S7;
@@ -118,7 +121,8 @@ begin
                     currentState <= S6;
 
                 when S6 =>
-                    if SIGNED(data_in) < SIGNED(key) then
+                    diff := UNSIGNED(data_in) - key;
+                    if diff(WIDTH-1) = '1' then
                         i <= i(WIDTH - 2 downto 0) & '0'; -- i *= 2
                         currentState <= S4;
                     else
@@ -131,13 +135,15 @@ begin
                     currentState <= S8;
 
                 when S8 =>
-                    if i < right then
+                    diff := i - right;
+                    if diff(WIDTH - 1) = '1' then
                         right <= i; 
                     end if;
                     currentState <= S9;
 
                 when S9 =>
-                    if left <= right then
+                    diff := left - right;
+                    if diff(WIDTH-1) = '1' or diff = 0 then
                         currentState <= S10;
                     else 
                         posReg <= (others => '1');
@@ -145,17 +151,19 @@ begin
                     end if;
 
                 when S10 =>
-                    mid <= '0' & std_logic_vector(left + right)(WIDTH - 1 downto 1); -- mid = (left+right)/2
+                    soma := left + right;
+                    mid <= '0' & soma(WIDTH - 1 downto 1); -- mid = (left+right)/2
                     currentState <= S11;
 
                 when S11 =>
                     currentState <= S12;
 
                 when S12 =>
-                    if UNSIGNED(data_in) = key then
+                    diff := UNSIGNED(data_in) - key;
+                    if diff = 0 then
                         posReg <= mid;              -- encontrou
                         currentState <= S15;
-                    elsif SIGNED(data_in) < SIGNED(key) then
+                    elsif diff(WIDTH-1) = '1' then
                         currentState <= S13;
                     else 
                         currentState <= S14;

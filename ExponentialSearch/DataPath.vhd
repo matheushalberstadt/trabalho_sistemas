@@ -2,7 +2,7 @@ library IEEE;
 use IEEE.std_logic_1164.all;
 use work.ExponentialSearch_pkg.all;
 
-entity data_path is 
+entity DataPath is 
     generic(
         WIDTH               : INTEGER := 8
     );
@@ -19,14 +19,15 @@ entity data_path is
         sts                 : out Status;
         cmd                 : in Command
     );
-end data_path;
+end DataPath;
 
-architecture structural of data_path is
+architecture structural of DataPath is
     signal saida_base, saida_len, saida_key, saida_left, saida_i, saida_mid, saida_right             : STD_LOGIC_VECTOR(WIDTH - 1 downto 0);
     signal saida_mux_pos, saida_mux_right, saida_mux_left, saida_mux_2, saida_mux_i, saida_mux_0, saida_mux_1                                       : STD_LOGIC_VECTOR(WIDTH - 1 downto 0);
     signal saida_adder2, xorInversor                                 : STD_LOGIC_VECTOR(WIDTH - 1 downto 0);
-    signal carry_out_n_existe                           : STD_LOGIC;
 begin
+
+    xorInversor <= saida_mux_2 xor (WIDTH - 1 downto 0 => cmd.sub); 
     --Registradores
     reg_base:   entity work.RegisterNbits
         generic map (
@@ -117,7 +118,7 @@ begin
             A       => saida_base,
             B       => saida_mux_0,
             CarryIn       => '0',
-            CarryOut      => carry_out_n_existe,
+            CarryOut      => open,
             Sum       => address
         );
 
@@ -127,7 +128,7 @@ begin
             A       => saida_mux_1,
             B       => xorInversor,
             CarryIn      => cmd.sub,
-            CarryOut      => carry_out_n_existe,
+            CarryOut      => open,
             Sum       => saida_adder2
         );
 
@@ -149,14 +150,16 @@ begin
     saida_mux_right <= saida_adder2 when cmd.sel_mux_right = '0' else
                         saida_i;
 
-    saida_mux_left <= (saida_i(7 downto 1) & '0') when cmd.sel_mux_left = '0' else
-                        saida_adder2;
+    saida_mux_left <= ('0' & saida_i(WIDTH - 1 downto 1)) when cmd.sel_mux_left = '0' else
+                  saida_adder2;
 
     saida_mux_i    <= x"01" when cmd.sel_mux_i = '0' else
-                        saida_i(6 downto 0) & '0';
+                        saida_i(WIDTH - 2 downto 0) & '0';
+    saida_mux_pos  <= saida_mid when cmd.sel_mux_pos = '0' else
+                        x"ff";
     --flags de saida
-    sts.len_is_0 <= xor saida_key;
-    sts.eh_menor <= saida_adder2(7);
+    sts.len_is_0 <= nor saida_len;
+    sts.eh_menor <= saida_adder2(WIDTH - 1);
     sts.eh_igual <= nor saida_adder2;
 
     data_out <= x"00";
