@@ -95,7 +95,7 @@ begin
             when S9 =>
                 if sts.eh_menor = '1' or sts.eh_igual = '1' then 
                     nextState <= S10;
-                elsif sts.eh_menor = '0' and sts.eh_igual = '0' then
+                else
                     nextState <= S15;
                 end if;
 
@@ -110,7 +110,7 @@ begin
                     nextState <= S13;
                 elsif sts.eh_igual = '1' then
                     nextState <= S15;
-                elsif (sts.eh_menor = '0' and sts.eh_igual = '0') then
+                else
                     nextState <= S14;
                 end if;
             

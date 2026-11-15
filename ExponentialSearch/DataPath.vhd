@@ -1,5 +1,6 @@
 library IEEE;
 use IEEE.std_logic_1164.all;
+use IEEE.numeric_std.all;
 use work.ExponentialSearch_pkg.all;
 
 entity DataPath is 
@@ -24,7 +25,7 @@ end DataPath;
 architecture structural of DataPath is
     signal saida_base, saida_len, saida_key, saida_left, saida_i, saida_mid, saida_right             : STD_LOGIC_VECTOR(WIDTH - 1 downto 0);
     signal saida_mux_pos, saida_mux_right, saida_mux_left, saida_mux_2, saida_mux_i, saida_mux_0, saida_mux_1                                       : STD_LOGIC_VECTOR(WIDTH - 1 downto 0);
-    signal saida_adder2, xorInversor                                 : STD_LOGIC_VECTOR(WIDTH - 1 downto 0);
+    signal saida_adder2, xorInversor, saida_mid_in                                 : STD_LOGIC_VECTOR(WIDTH - 1 downto 0);
 begin
 
     xorInversor <= saida_mux_2 xor (WIDTH - 1 downto 0 => cmd.sub); 
@@ -87,7 +88,7 @@ begin
             clock => clk,
             reset => rst,
             ce    => cmd.ld_mid,
-            d     => '0' & saida_adder2(WIDTH - 1 downto 1), --Divisao da saida do adder2 por 2
+            d     => saida_mid_in, --Divisao da saida do adder2 por 2
             q     => saida_mid
         );
     
@@ -143,7 +144,7 @@ begin
     saida_mux_2 <= saida_len    when cmd.sel_mux_2 = "00" else
                    saida_key    when cmd.sel_mux_2 = "01" else
                    saida_right  when cmd.sel_mux_2 = "10" else
-                   (0 => '1', others => '0');
+                   std_logic_vector(to_unsigned(1, WIDTH));
     saida_mux_0 <= saida_i      when cmd.sel_mux_0 = '0' else
                    saida_mid;   
 
@@ -153,15 +154,16 @@ begin
     saida_mux_left <= ('0' & saida_i(WIDTH - 1 downto 1)) when cmd.sel_mux_left = '0' else
                   saida_adder2;
 
-    saida_mux_i    <= x"01" when cmd.sel_mux_i = '0' else
+    saida_mux_i    <= std_logic_vector(to_unsigned(1, WIDTH)) when cmd.sel_mux_i = '0' else
                         saida_i(WIDTH - 2 downto 0) & '0';
     saida_mux_pos  <= saida_mid when cmd.sel_mux_pos = '0' else
-                        x"ff";
+                        (others => '1');
     --flags de saida
-    sts.len_is_0 <= nor saida_len;
+    saida_mid_in <= '0' & saida_adder2(WIDTH - 1 downto 1);
+    sts.len_is_0 <= '1' when saida_len = (saida_len'range => '0') else '0';
     sts.eh_menor <= saida_adder2(WIDTH - 1);
-    sts.eh_igual <= nor saida_adder2;
+    sts.eh_igual <= '1' when saida_adder2 = (saida_adder2'range => '0') else '0';
 
-    data_out <= x"00";
+    data_out <= (others => '0');
     
 end structural;

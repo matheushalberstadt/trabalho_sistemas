@@ -170,11 +170,11 @@ begin
                     end if;
 
                 when S13 =>
-                    left <= mid + '1';
+                    left <= mid + 1;
                     currentState <= S9;
 
                 when S14 =>
-                    right <= mid - '1';
+                    right <= mid - 1;
                     currentState <= S9;
 
                 when S15 =>
