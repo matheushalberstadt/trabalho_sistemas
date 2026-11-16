@@ -187,10 +187,12 @@ begin
         end if;
     end process;
 
-    pos         <= STD_LOGIC_VECTOR(posReg);
+    pos         <= std_logic_vector(posReg);
     done        <= '1' when currentState = S15 else '0';
 
-    address     <= STD_LOGIC_VECTOR(base + mid) when currentState = S11 or currentState = S12 else STD_LOGIC_VECTOR(base + i);
+    address     <= std_logic_vector(base + mid) when currentState = S11 or currentState = S12 
+                   else std_logic_vector(base + i);
+                    
     sel_mem     <= '1' when currentState = S5 or currentState = S6 or currentState = S11 or currentState = S12 else '0';
     ld_mem      <= '0';
     data_out    <= (others => '0');

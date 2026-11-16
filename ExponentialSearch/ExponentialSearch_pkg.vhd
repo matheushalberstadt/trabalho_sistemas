@@ -1,4 +1,3 @@
-
 library IEEE;
 use IEEE.std_logic_1164.all;
 
@@ -24,7 +23,8 @@ package ExponentialSearch_pkg is
         sub             : std_logic;                    
     end record;
 
-    type Status is record --Bloco de Controle
+    type Status is record
+        --Bloco de Controle
         len_is_0        : std_logic;
         eh_menor        : std_logic;    
         eh_igual        : std_logic;    

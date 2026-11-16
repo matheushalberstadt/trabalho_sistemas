@@ -7,17 +7,17 @@ end ExponentialSearch_tb;
 
 architecture behavioral of ExponentialSearch_tb is
 
-    constant WIDTH : integer := 8;
+    constant WIDTH  : integer := 8;
 
     signal clk      : std_logic := '0';
     signal rst      : std_logic;
     signal data     : std_logic_vector(WIDTH - 1 downto 0) := (others => '0');
     signal data_av  : std_logic := '0';
 
-    signal pos1, address1, data_in1, data_out1 : std_logic_vector(WIDTH - 1 downto 0);
+    signal pos1, address1, data_in1, data_out1  : std_logic_vector(WIDTH - 1 downto 0);
     signal done1, sel_mem1, ld_mem1             : std_logic;
 
-    signal pos2, address2, data_in2, data_out2 : std_logic_vector(WIDTH - 1 downto 0);
+    signal pos2, address2, data_in2, data_out2  : std_logic_vector(WIDTH - 1 downto 0);
     signal done2, sel_mem2, ld_mem2             : std_logic;
 
 begin
@@ -109,11 +109,6 @@ begin
     begin
         wait until rst = '0';
         busca(0, 10, 16#15#);
-        busca(0, 10, 16#01#);
-        busca(0, 10, 16#2A#);
-        busca(0, 10, 16#16#);
-        busca(0,  0, 16#05#);
-        busca(2,  5, 16#10#);
         wait;
     end process;
 

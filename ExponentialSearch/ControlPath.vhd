@@ -4,20 +4,18 @@ use work.ExponentialSearch_pkg.all;
 
 entity ControlPath is
     port ( 
-        -- inputs
-        data_av     : in std_logic;
-        sts : in Status;
-        done: out std_logic;
+        -- entradas
+        data_av   : in std_logic;
+        done      : out std_logic;
 
-        clk         : in std_logic;
-        rst         : in std_logic;
+        clk       : in std_logic;
+        rst       : in std_logic;
 
-        cmd : out Command;
+        sts       : in Status;
+        cmd       : out Command;
 
-        sel_mem : out std_logic;
-        ld_mem : out std_logic
-
-        
+        sel_mem   : out std_logic;
+        ld_mem    : out std_logic
     );
 end ControlPath;
 
@@ -132,22 +130,33 @@ begin
     cmd.ld_base             <= '1' when currentState = S0 and data_av = '1' else '0'; 
     cmd.ld_len              <= '1' when currentState = S1 and data_av = '1' else '0';
     cmd.ld_key              <= '1' when currentState = S2 and data_av = '1' else '0';
-    sel_mem                 <= '1' when currentState = S12 or currentState = S5 or currentState = S11 or currentState = S6 else '0';
+    sel_mem                 <= '1' when currentState = S12 or currentState = S5 or currentState = S11 or 
+                                        currentState = S6 else '0';
     
     ld_mem                  <= '0';
 
     cmd.ld_i                <= '1' when currentState = S3 or (currentState = S6 and sts.eh_menor = '1') else '0';
     cmd.ld_left             <= '1' when currentState = S7 or currentState = S13 else '0';
-    cmd.ld_right            <= '1' when currentState = S7 or (currentState = S8 and sts.eh_menor = '1') or currentState = S14 else '0';
+    cmd.ld_right            <= '1' when currentState = S7 or (currentState = S8 and sts.eh_menor = '1') or 
+                                        currentState = S14 else '0';
+
     cmd.ld_mid              <= '1' when currentState = S10 else '0';
-    cmd.ld_pos              <= '1' when (currentState = S3 and sts.len_is_0= '1') or (currentState =S9 and sts.eh_menor = '0' and sts.eh_igual = '0') or (currentState= S12 and sts.eh_igual = '1') else '0';
+
+    cmd.ld_pos              <= '1' when (currentState = S3 and sts.len_is_0 = '1') or (currentState = S9 and 
+                                        sts.eh_menor = '0' and sts.eh_igual = '0') or (currentState = S12 and 
+                                        sts.eh_igual = '1') else '0';
+
     done                    <= '1' when currentState = S15 else '0';
 
     --Output 2
-    cmd.sel_mux_pos         <= '1' when (currentState = S3 and sts.len_is_0 = '1') or (currentState = S9 and sts.eh_menor = '0' and sts.eh_igual = '0') else '0';
+    cmd.sel_mux_pos         <= '1' when (currentState = S3 and sts.len_is_0 = '1') or (currentState = S9 and 
+                                        sts.eh_menor = '0' and sts.eh_igual = '0') else '0';
+
     cmd.sel_mux_i           <= '1' when currentState = S6 and sts.eh_menor = '1' else '0';
     cmd.sel_mux_right       <= '1' when currentState = S8 or currentState = S9 else '0';
-    cmd.sub                 <= '1' when currentState = S4 or currentState = S7 or currentState = S6 or currentState = S8 or currentState = S9 or currentState = S12 or currentState = S14 else '0';
+    cmd.sub                 <= '1' when currentState = S4 or currentState = S7 or currentState = S6 or 
+                                        currentState = S8 or currentState = S9 or currentState = S12 or 
+                                        currentState = S14 else '0';
 
     cmd.sel_mux_0           <= '1' when currentState = S11 or currentState = S12 else '0';
     cmd.sel_mux_left        <= '1' when currentState = S13 else '0';
